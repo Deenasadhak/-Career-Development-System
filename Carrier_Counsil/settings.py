@@ -38,7 +38,7 @@ if '*' in ALLOWED_HOSTS:
     raise ImproperlyConfigured('Specify allowed hosts individually.')
 if not DEBUG:
     SECURE_SSL_REDIRECT = True
-    SECURE_REDIRECT_EXEMPT = [r'^health/$']
+    SECURE_REDIRECT_EXEMPT = [r'^health/$', r'^live/$']
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
     SECURE_HSTS_INCLUDE_SUBDOMAINS = os.getenv('HSTS_SUBDOMAINS') == 'true'
@@ -108,6 +108,26 @@ DATABASES = {
     }
 }
 
+
+# Production database secrets are supplied only by the server environment.
+if os.getenv('PATHWAYS_DATABASE_URL'):
+    from urllib.parse import urlsplit, unquote
+    db = urlsplit(os.environ['PATHWAYS_DATABASE_URL'])
+    if db.scheme not in ('postgresql', 'postgres') or not all(
+            (db.hostname, db.username, db.password, db.path.strip('/'))):
+        raise ImproperlyConfigured('Expected a PostgreSQL connection URL.')
+    options = {'connect_timeout': 15}
+    if db.hostname not in ('127.0.0.1', 'localhost'):
+        options.update(sslmode='verify-full', sslrootcert='system')
+    DATABASES['default'] = {
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': unquote(db.path.lstrip('/')), 'HOST': db.hostname,
+        'USER': unquote(db.username), 'PASSWORD': unquote(db.password),
+        'PORT': db.port or 5432, 'OPTIONS': options,
+        'CONN_MAX_AGE': 60, 'CONN_HEALTH_CHECKS': True,
+        'DISABLE_SERVER_SIDE_CURSORS': True,
+    }
+    del db
 
 # Password validation
 # https://docs.djangoproject.com/en/4.1/ref/settings/#auth-password-validators

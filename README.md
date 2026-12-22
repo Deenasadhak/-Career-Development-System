@@ -2,9 +2,9 @@
 
 A Kerala student guide for choosing a course and college after Class 12.
 
-[**Open the live web app →**](https://future-pathways-production.up.railway.app/) · [Course finder](https://future-pathways-production.up.railway.app/recommend/) · [Colleges](https://future-pathways-production.up.railway.app/explore/) · [CI checks](https://github.com/Deenasadhak/-Career-Development-System/actions/workflows/django.yml)
+[CI checks](https://github.com/Deenasadhak/-Career-Development-System/actions/workflows/django.yml)
 
-**Public demo on Railway.** Use fictional details and a unique test password. Do not enter personal records. Hosting uses a free trial allowance and can pause or expire. The first visit after inactivity may take a moment. Email delivery, password recovery by email, browser push and generative AI are unavailable in this demo. Assessment scoring, interactive roadmaps, in-app reminders and the catalogue guide work without them.
+**Demo use only.** Use fictional details and a unique test password. Do not enter personal records. The free service sleeps after inactivity, so the first visit may take a minute. Email delivery, password recovery by email, browser push and generative AI are unavailable in the demo. Assessment scoring, interactive roadmaps, in-app reminders and the catalogue guide work without them.
 
 ## Try the student journey
 
@@ -14,13 +14,15 @@ A Kerala student guide for choosing a course and college after Class 12.
 4. Review your career matches, compare study routes and check programme sources. Percentages describe alignment with your answers and do not predict admission.
 5. Compare up to three colleges, save individual programmes, and track roadmap tasks and application deadlines.
 
-The application uses Django, WhiteNoise, Waitress and SQLite. The local edition supports Qwen and Gemma via Ollama. The hosted demo uses catalogue search and rule-based assessment summaries without sending questions to a third-party AI provider.
+The application uses Django, WhiteNoise, Waitress and either SQLite or PostgreSQL. The local edition supports Qwen and Gemma via Ollama. The hosted demo uses catalogue search and rule-based assessment summaries without sending questions to a third-party AI provider.
 
 ## Hosted preview configuration
 
-The Docker entry point is intended for a single Railway service behind its HTTPS proxy. Set PUBLIC_HOST to the assigned hostname, HOSTED_DEMO=true and PORT=8080. Mount a private Railway volume at /data. The platform supplies RAILWAY_VOLUME_MOUNT_PATH. Only expose the HTTP proxy. Never publish the application port through a TCP proxy. Use /health/ for the health check.
+Use a Render **Free** Docker web service and a dedicated Neon **Free** PostgreSQL project. Their recurring quotas and inactivity limits apply. See [Render Free](https://render.com/docs/free) and [Neon plans](https://neon.com/pricing). Stay within the free allowances and avoid paid add-ons.
 
-Startup generates a persistent key, migrates the database, seeds an empty installation, imports reviewed listings and checks collected assets. Keep the volume private. Back up before upgrading. Use synthetic data for public demonstrations. No demo credentials or local database are distributed.
+Set SECRET_KEY to a persistent random secret of at least 50 characters and PATHWAYS_DATABASE_URL to the private PostgreSQL connection string in Render's environment settings. Never commit either value. Render supplies RENDER_EXTERNAL_HOSTNAME and PORT. Use /live/ for lightweight platform probes and /health/ for an on-demand database check.
+
+Startup runs migrations, seeds an empty database, imports reviewed listings and collects static assets. Accounts, saved paths and assessments use PostgreSQL across restarts. The local launcher continues to use SQLite. No demo credentials or local database are distributed.
 
 See [release checks](READINESS.md) for production prerequisites. Configure and test model capacity, email, push, supervised reminders, backup restoration and privacy procedures before accepting real student data.
 

@@ -3,6 +3,7 @@ from . import views, operations
 from django.contrib.auth import views as auth
 
 urlpatterns = [
+    path('live/', operations.live, name='live'),
     path('health/', operations.health, name='health'),
     path('privacy/', operations.privacy, name='privacy'),
     path('privacy/export/', operations.export, name='export_data'),

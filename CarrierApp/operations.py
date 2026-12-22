@@ -50,6 +50,12 @@ class RequestPolicy:
 
 
 @require_GET
+def live(request):
+    # Frequent platform probes must not keep a sleeping database running.
+    return JsonResponse({'status': 'live'})
+
+
+@require_GET
 def health(request):
     try:
         with connection.cursor() as cursor:

@@ -1,31 +1,19 @@
-"""Single-instance HTTPS proxy deployment with an attached persistent volume."""
+"""Run the public demo behind Render's HTTPS proxy with external PostgreSQL."""
 import os
-from pathlib import Path
 import re
-import secrets
 
 
 def configure():
-    os.umask(0o077)
-    host = os.getenv("PUBLIC_HOST", "")
-    if not re.fullmatch(r"[a-z0-9][a-z0-9.-]*[.][a-z]{2,}", host):
-        raise RuntimeError("Set PUBLIC_HOST to the public DNS hostname.")
-    volume = Path(os.environ["RAILWAY_VOLUME_MOUNT_PATH"])
-    if not volume.is_absolute() or not volume.is_dir():
-        raise RuntimeError("Attach the persistent data volume first.")
-    state = volume / "pathways"
-    state.mkdir(mode=0o700, exist_ok=True)
-    secret = state / "django.key"
-    if not secret.exists():
-        with secret.open("x", encoding="ascii") as fp:
-            fp.write(secrets.token_urlsafe(64))
+    host = os.environ["RENDER_EXTERNAL_HOSTNAME"]
+    if not re.fullmatch(r"[a-z0-9-]+[.]onrender[.]com", host):
+        raise RuntimeError("Expected the service hostname assigned by Render.")
+    if not os.getenv("PATHWAYS_DATABASE_URL"):
+        raise RuntimeError("Configure persistent PostgreSQL before serving requests.")
     os.environ.update(
         DJANGO_SETTINGS_MODULE="Carrier_Counsil.settings",
-        SECRET_KEY=secret.read_text(encoding="ascii").strip(),
         DEBUG="false", LOCAL_PREVIEW="false", TRUST_PROXY="true",
-        ALLOWED_HOSTS=host + ",healthcheck.railway.app",
-        SITE_URL="https://" + host, REVIEWED_ONLY="true", SHARED_CACHE="true",
-        DATABASE_PATH=str(state / "app.sqlite3"),
+        ALLOWED_HOSTS=host, SITE_URL="https://" + host,
+        REVIEWED_ONLY="true", SHARED_CACHE="true", HOSTED_DEMO="true",
     )
 
 
