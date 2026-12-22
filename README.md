@@ -2,6 +2,10 @@
 
 A Kerala student guide for choosing a course and college after Class 12.
 
+[**Open the live web app →**](https://future-pathways-production.up.railway.app/) · [Course finder](https://future-pathways-production.up.railway.app/recommend/) · [Colleges](https://future-pathways-production.up.railway.app/explore/) · [CI checks](https://github.com/Deenasadhak/-Career-Development-System/actions/workflows/django.yml)
+
+**Public demo on Railway.** Use fictional details and a unique test password. Do not enter personal records. Hosting uses a free trial allowance and can pause or expire. The first visit after inactivity may take a moment. Email delivery, password recovery by email, browser push and generative AI are unavailable in this demo. Assessment scoring, interactive roadmaps, in-app reminders and the catalogue guide work without them.
+
 ## Try the student journey
 
 1. Explore the guide and search the public catalogue by course or district.
