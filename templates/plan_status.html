@@ -1,0 +1,5 @@
+<div class="row coachlinks"><a class="btn" href="{% url 'roadmaps' %}">My roadmaps →</a><a class="text" href="{% url 'student_results' %}#plans">Choose a path</a></div>
+<div class="grid">{% for track in plans %}<a class="card" href="{% url 'roadmaps' %}#path-{{ track.path_id }}">
+<small>{{ track.count }}/8 tasks · {{ track.percent }}% complete</small><h3>{{ track.role }} ↗</h3><progress aria-label="{{ track.role }} progress" max="8" value="{{ track.count }}"></progress>
+{% for row in track.reminders %}<p class="notice"><strong>{{ row.status }}</strong> · {{ row.title }} · {{ row.due|date:"j M" }}</p>
+{% empty %}{% if track.next_step %}<p>Next · {{ track.next_step.title }} · {{ track.next_step.due|date:"j M Y" }}</p>{% else %}<p>All milestones completed ✓</p>{% endif %}{% endfor %}</a>{% endfor %}</div>

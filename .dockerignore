@@ -1,0 +1,15 @@
+.git
+.github
+.env*
+*.sqlite3*
+*.log
+*.pem
+*.key
+__pycache__
+*.pyc
+.venv
+venv
+local-state
+local-outbox
+staticfiles
+media

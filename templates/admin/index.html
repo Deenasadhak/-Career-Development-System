@@ -1,0 +1,24 @@
+{% extends "admin/base_site.html" %}
+{% load path_admin log %}
+{% block nav-breadcrumbs %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+{% block bodyclass %}fp-home{% endblock %}
+{% block content_title %}{% endblock %}
+{% block content %}
+{% if not app_label %}
+<section class="fp-welcome"><div><small>Administration</small><h1>Welcome back, {% firstof user.first_name user.username %}</h1><p>Manage student records, assessments and the Kerala course catalogue.</p></div>{% include 'campus.html' %}</section>
+{% overview app_list as cards %}
+<div class="fp-metrics">{% for card in cards %}<a href="{{ card.url }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+{% if card.icon == 'students' %}<circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 6 0 0 1 14 0v2M16 4q6 3 0 7m2 3q4 1 4 7"/>
+{% elif card.icon == 'college' %}<path d="M2 9l10-6 10 6H2zm3 3v6m5-6v6m4-6v6m5-6v6M2 21h20"/>
+{% elif card.icon == 'book' %}<path d="M12 6Q8 3 2 4v15q5-1 10 2 5-3 10-2V4q-6-1-10 2v15"/>
+{% else %}<circle cx="5" cy="18" r="3"/><path d="M8 18h9a3 3 0 0 0 0-6H7a3 3 0 0 1 0-6h13m-4-4 4 4-4 4"/>{% endif %}
+</svg><b>{{ card.count }}</b><span>{{ card.title }}</span></a>{% endfor %}</div>
+{% else %}<h1>{{ app_list.0|section_name }}</h1>{% endif %}
+<div class="fp-layout"><div class="fp-sections">
+{% for app in app_list %}<section class="fp-panel"><h2><a href="{{ app.app_url }}">{{ app|section_name }}</a></h2>
+{% for model in app.models %}<div class="fp-entry">{% if model.admin_url %}<a href="{{ model.admin_url }}">{{ model|record_name }} <span>→</span></a>{% else %}{{ model|record_name }}{% endif %}
+{% if model.add_url %}<a class="fp-add" href="{{ model.add_url }}" aria-label="Add {{ model|record_name }}">+ Add</a>{% endif %}</div>{% endfor %}</section>{% empty %}<p>No records are available for this account.</p>{% endfor %}
+</div>
+<aside class="fp-panel"><h2>Recent activity</h2>{% get_admin_log 8 as recent for_user user %}{% for entry in recent %}<div class="fp-event"><small>{{ entry.get_action_flag_display }} · {{ entry.action_time|timesince }} ago</small>{% if not entry.is_deletion and entry.get_admin_url %}<a href="{{ entry.get_admin_url }}">{{ entry.object_repr }}</a>{% else %}{{ entry.object_repr }}{% endif %}</div>{% empty %}<p>Your additions, edits and deletions will appear here.</p>{% endfor %}</aside></div>
+{% endblock %}

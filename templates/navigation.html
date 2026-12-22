@@ -1,0 +1,23 @@
+<nav class="primary" aria-label="Main">
+<a href="/" {% if page == 'landing' %}aria-current="page"{% endif %}>Guide</a>
+{% if user.is_authenticated %}<a href="{% url 'student_dashboard' %}" {% if page == 'student_dashboard' %}aria-current="page"{% endif %}>Dashboard</a>{% endif %}
+<a href="{% url 'recommend' %}" {% if page == 'recommend' %}aria-current="page"{% endif %}>Course<span class="finder-long"> finder</span><span class="finder-short">s</span></a>
+<a href="{% url 'explore' %}" {% if page == 'explore' %}aria-current="page"{% endif %}>Colleges</a>
+<a class="test-tab" href="{% url 'centre' %}" {% if page == 'centre' or page == 'section' %}aria-current="page"{% endif %}>Assessment</a>
+</nav>
+{% if user.is_authenticated %}
+<details class="tools">
+<summary><span>{{ user.first_name|default:user.username|first|upper }}</span> More <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="m2 5 5 5 5-5" stroke="currentColor" stroke-width="1.7" fill="none"/></svg></summary>
+<div class="tool-list">
+<small>Explore</small>
+<a href="{% url 'centre' %}">Assessment</a><a href="{% url 'student_results' %}">Career report</a>
+<a href="{% url 'careers' %}">Careers</a><a href="{% url 'assistant' %}">AI guide</a>
+<a href="{% url 'course_guidance' %}">Admission guide</a><a href="{% url 'forum' %}">Student forum</a>
+<small>My account</small>
+<a href="{% url 'shortlist' %}">Saved paths</a><a href="{% url 'roadmaps' %}">Roadmaps</a>
+<a href="{% url 'reminders' %}">Reminders</a><a href="{% url 'edit_profile' %}">Profile</a>
+<form action="{% url 'logout' %}" method="post">{% csrf_token %}<button>Sign out</button></form>
+</div></details>
+{% else %}
+<div class="entry"><a class="text" href="{% url 'login' %}">Sign in</a><a class="btn" href="{% url 'register' %}">Get started</a></div>
+{% endif %}

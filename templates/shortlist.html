@@ -1,0 +1,11 @@
+{% extends 'base.html' %}{% block title %}Saved paths{% endblock %}{% block content %}
+<div class="intro"><small>My shortlist</small><h1>My shortlist</h1><a class="text" href="{% url 'explore' %}">Find colleges →</a></div>
+<h2>Courses and colleges</h2><div class="grid">{% for item in programmes %}
+<article class="card"><small>{{ item.college.district }}</small><h3>{{ item.college.name }}</h3><p>{{ item.course.name }}</p>{% include 'listing_source.html' %}
+<p><a class="text" href="{% url 'explore' %}?course={{ item.course.course_id }}">Compare other colleges →</a></p>
+<form method="post">{% csrf_token %}<input type="hidden" name="programme" value="{{ item.pk }}"><button class="alt" name="remove">Remove</button></form></article>
+{% empty %}<p>Open a course in Colleges and choose Save course &amp; college. Only current listings appear here.</p>{% endfor %}</div>
+<div class="actions"><a class="btn" href="{% url 'course_guidance' %}">Application checklist →</a><a class="text" href="{% url 'reminders' %}">Add a deadline</a></div>
+<div><h2>Compare saved careers</h2><a class="text" href="{% url 'careers' %}">Browse career paths →</a></div>
+<div class="grid">{% for path,note in items %}<article class="card"><small>{{ path.career_path_name }}</small><h3>{{ path.course.name }}</h3><p>{{ path.top_job_roles }}</p><p>{{ path.course.duration_years }} years · Illustrative minimum {{ path.course.min_percentage }}%</p><a class="text" href="{% url 'explore' %}?course={{ path.course.course_id }}">Check colleges →</a><p>Further study · {{ path.further_studies }}</p><form class="stack" method="post">{% csrf_token %}<input type="hidden" name="path" value="{{ path.pk }}"><label>Private notes<textarea rows="3" name="note" maxlength="1500">{{ note }}</textarea></label><div class="actions"><button>Save note</button><button name="remove" class="alt">Remove</button></div></form></article>{% empty %}<p>Choose Save &amp; compare on a career or report to build your shortlist.</p>{% endfor %}</div>
+{% endblock %}

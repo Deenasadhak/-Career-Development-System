@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Career report{% endblock %}
+{% block content %}<link rel="stylesheet" href="{% static 'report.css' %}"><script defer src="{% static 'report.js' %}"></script>
+<div class="report">
+<div class="row report-head"><small>Career assessment &nbsp; / &nbsp; {{ today|date:'j M Y' }}</small>
+<div class="actions"><a class="text" href="{% url 'centre' %}">Assessment centre</a><button class="alt" id="print-report">Print / Save PDF</button></div></div>
+<h1>{{ student.full_name|default:user.username }}’s career report</h1>
+
+<p class="subtitle">{{ plan.sections|length }} of 8 sections completed {% if student.stream_12th %} · {{ student.stream_12th }} stream{% endif %}{% if student.twelfth_percentage != None %} · Class 12 marks {{ student.twelfth_percentage|floatformat:"-1" }}%{% endif %}</p>
+<div class="actions">{% include 'next_section.html' %}<a class="text" href="{% url 'recommend' %}">Find courses →</a>{% if not student.stream_12th %}<a class="text" href="{% url 'edit_profile' %}">Add your Class 12 stream</a>{% endif %}</div>
+{% if plan.sections|length < 8 and scores %}<p class="notice">Early results based on the answers so far. Finish more sections before deciding on a course.</p>{% endif %}
+{% if matches %}
+<section class="matchboard" aria-label="Career match comparison">
+{% for item in matches %}
+<a href="#role-{{ item.path.pk }}" class="pick">
+<small>{% if forloop.first %}Top match{% else %}Option 0{{ forloop.counter }}{% endif %} ↘</small>
+<div class="dial" style="--pct:{{ item.percent }}%"><span>{{ item.percent }}<i>%</i></span></div>
+<h3>{{ item.role }}</h3><p>{{ item.course.name }}</p>
+<span class="jump">View roadmap →</span></a>
+{% endfor %}
+</section>
+<p class="caption">Match percentages describe alignment with your answers. They do not predict admission, employment or future performance.</p>
+<details class="method"><summary>How are these scores calculated?</summary>
+<p>Each career uses six signals. The quick quiz contributes 25 parts, primary and secondary interests 28 and 12, work style 8, work values 8 and a relevant skill test 20. We divide the weighted sum by the total weight of answered signals.</p>
+<p>We add 5 points for a matching profile keyword and 2 for a compatible stream. Marks below the listed minimum subtract 3 points. Scores are capped at 0–100 and rounded. A partial match may change as you complete sections. We show options without stream or marks warnings first. These weights are exploratory and have not been professionally validated.</p></details>
+<div class="analysis-grid">
+<section class="card interpretation">
+<small>{% if hosted_demo %}Assessment summary{% else %}AI evaluation · Gemma 4{% endif %}</small><h2>How your options differ</h2>
+<form class="stack" data-coach method="post" action="{% url 'ask' %}">{% csrf_token %}<input type="hidden" name="report" value="yes" data-complete="{{ plan.sections|length }}"><div class="conversation" role="status"></div>
+<div class="actions"><a class="btn" href="{% url 'assistant' %}">Ask a follow-up →</a><button class="alt">{% if hosted_demo %}Summarize scores{% else %}Generate AI explanation{% endif %}</button></div></form>
+</section>
+<aside class="card"><small>Decision guide</small><h2>What to try first</h2><h3>{{ matches.0.role }}</h3><p>{{ matches.0.project }}</p><p>Afterwards, note what held your attention, what felt difficult and whether you would choose to do it again.</p><a class="text" href="#plans">Compare the 90-day plans ↓</a></aside>
+</div>
+{% endif %}
+{% if charts %}
+<section class="profile-charts"><h2>Assessment breakdown</h2>
+<p>Skill tests show the percentage of correct answers. Other charts show self-reported preferences on a 0–100 scale. Quick quiz bars show the share of answers in each theme.</p>
+<div class="chart-grid">{% for title,rows in charts %}<article class="card bars"><h3>{{ title }}</h3>
+{% for name,value in rows %}<div><div class="barlabel"><span>{{ name }}</span><b>{{ value }}{% if title == 'Skill tests' or title == 'Quick quiz' %}%{% else %}/100{% endif %}</b></div>
+<div class="track" aria-hidden="true"><div style="width:{{ value }}%"></div></div></div>{% endfor %}</article>{% endfor %}</div></section>
+{% endif %}
+<div class="actions">{% include 'next_section.html' %}<a class="text" href="{% url 'recommend' %}">Find courses →</a>{% if not student.stream_12th %}<a class="text" href="{% url 'edit_profile' %}">Add your Class 12 stream</a>{% endif %}</div>
+{% if plan.sections|length < 8 and scores %}<p class="notice">Early results based on the answers so far. Finish more sections before deciding on a course.</p>{% endif %}
+{% if matches %}
+<section id="plans"><div class="actions coachlinks"><a class="alt" href="{% url 'roadmaps' %}">My roadmaps →</a><a class="text" href="{% url 'reminders' %}">Milestone reminders</a></div><h2>Personalized 90-day roadmaps</h2><p>Choose one path to test. Review your experience at the end of each stage before committing to a course.</p>
+{% for item in matches %}<article class="card plan" id="role-{{ item.path.pk }}">
+<div class="row"><div><small>0{{ forloop.counter }} &nbsp; / &nbsp; {{ item.path.career_path_name }}</small><h2>{{ item.role }}</h2></div><strong class="pill">{{ item.percent }}% match</strong></div>
+<div class="plan-grid"><div class="evidence">
+<h3>Why this path?</h3>
+<p>Explore {{ item.role|lower }} work through {{ item.course.name }}. Your strongest relevant signals are {% for name,val,w in item.highlights %}<strong>{{ name }} ({{ val }}/100)</strong>{% if not forloop.last %} and {% endif %}{% endfor %}.</p>
+{% if item.overlap %}<p>Matches your profile interests in {{ item.overlap|join:", " }}.</p>{% endif %}
+<details><summary>Score details · {{ item.coverage }}/6 signals</summary>
+{% for name,val,w in item.signals %}<div class="barlabel"><span>{{ name }} · weight {{ w }}</span><b>{{ val }}/100</b></div>{% endfor %}
+<p>Weighted average {{ item.base_score }} · Profile adjustment {{ item.adjustment }} points.</p></details>
+<h3>Study route</h3><strong>{{ item.course.name }}</strong><p>{{ item.course.duration_years|floatformat:"-1" }} years · {{ item.course.eligible_streams|default:item.course.stream }} · {{ item.course.min_percentage }}% illustrative minimum</p>
+{% if item.warning %}<p class="notice">Your stream or marks may fall outside the listed requirements. Verify eligibility before applying.</p>{% endif %}
+{% if item.offers %}<p><a class="btn" href="{% url 'explore' %}?course={{ item.course.course_id }}">Compare colleges for this course →</a></p>{% endif %}
+{% for offer in item.offers %}<a class="text" href="/explore/?course={{ item.course.course_id }}&amp;q={{ offer.college.name|urlencode }}">{{ offer.college.name }} ↗</a>{% empty %}<p>No linked colleges in this catalogue.</p>{% endfor %}
+{% if item.path.further_studies %}<p>Further study · {{ item.path.further_studies }}</p>{% endif %}
+<form action="{% url 'shortlist' %}" method="post">{% csrf_token %}<button class="alt" name="path" value="{{ item.path.pk }}">Save &amp; compare</button></form>
+</div>{% include 'tracker.html' with track=item.tracker %}</div>
+</article>{% endfor %}</section>
+{% else %}<p class="notice">Complete a section or take the quick quiz to see your matches and AI evaluation.</p>{% endif %}
+<div class="actions end"><a class="btn" href="{% url 'centre' %}">Review assessments</a><a class="text" href="{% url 'retake_assessment' %}">Optional quick quiz</a><a class="text" href="{% url 'shortlist' %}">Saved careers</a></div>
+</div>{% endblock %}

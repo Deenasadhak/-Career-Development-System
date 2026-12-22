@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% block title %}Assessment centre{% endblock %}{% block content %}
+<section class="banner"><div><small>Career discovery · {{ plan.sections|length }} of 8 sections complete</small><h1>Assessment centre</h1><p>Each section has 15 questions. Save anytime. Your first results are provisional and update as you complete more sections.</p><progress max="8" value="{{ plan.sections|length }}"></progress><div class="actions">{% include 'next_section.html' %}{% if has_report %}<a class="btn" href="{% url 'student_results' %}">View career report →</a>{% endif %}</div></div>{% include 'campus.html' %}</section>
+<h2>Choose a section</h2><div class="grid">
+{% for slug,name,done,draft in parts %}<article class="card"><small>{% if draft %}{{ draft }} / 15 answered{% elif done %}Completed ✓{% else %}15 questions{% endif %}</small><h3>{{ name }}</h3><a class="alt" href="{% url 'section' slug %}">{% if draft %}Resume{% elif done %}Retake{% else %}Start{% endif %} →</a></article>{% endfor %}
+<article class="card"><small>Quick alternative · 20 choices</small><h3>Interest snapshot</h3><p>Optional. This quiz adds to your report and does not count toward the eight sections.</p><a class="alt" href="{% url 'retake_assessment' %}">Take quick quiz →</a></article></div>
+{% endblock %}

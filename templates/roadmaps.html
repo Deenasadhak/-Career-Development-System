@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% load static %}{% block title %}My roadmaps{% endblock %}
+{% block content %}<link rel="stylesheet" href="{% static 'report.css' %}">
+<div class="intro"><small>Career planning</small><h1>My roadmaps</h1>
+<p>Tick a task to save your progress. Select it again to undo. Started plans keep their original tasks when your assessment changes.</p>
+<div class="actions"><a class="btn" href="{% url 'student_results' %}#plans">Explore recommendations</a><a class="text" href="{% url 'reminders' %}">My reminders →</a></div></div>
+<div class="report stack">{% for track in plans %}<section class="card" id="path-{{ track.path_id }}"><h2>{{ track.role }}</h2><p>Started {{ track.started|date:"j M Y" }}</p>
+{% include 'tracker.html' %}</section>{% empty %}<p class="notice">Open your career report and select Start roadmap to begin tracking.</p>{% endfor %}</div>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends 'base.html' %}{% load static %}
+{% block title %}Reminder preferences{% endblock %}
+{% block extra_head %}
+<script defer src="{% static 'preferences.js' %}"></script>
+<style>
+.prefs{max-width:840px;margin:32px auto 60px}
+.prefs .card{display:block;margin:18px 0;padding:clamp(18px,4vw,32px)}
+.prefs h2{font-size:1.35rem;margin:0 0 14px}
+.prefs .toggle{display:flex;align-items:center;gap:12px;cursor:pointer;margin:16px 0}
+.prefs input[type=checkbox]{width:21px;height:21px;flex:none;accent-color:#086456;margin:0}
+.prefs .choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(195px,100%),1fr));gap:16px}
+.prefs select{display:block;width:100%;margin-top:7px}
+.prefs p{margin:8px 0 16px}
+.prefs .errorlist{color:#932b18}
+.prefs button:disabled{opacity:.6;cursor:default}
+</style>
+{% endblock %}
+{% block content %}
+<div class="prefs">
+<a href="{% url 'reminders' %}">← My reminders</a>
+<div class="intro"><small>Career roadmaps</small><h1>Reminder preferences</h1>
+<p>Choose when to hear about unfinished tasks. Your dashboard still shows milestones seven days ahead.</p></div>
+<form method="post" class="card">{% csrf_token %}
+<h2>Email summary</h2>
+{% if email_available %}
+<label class="toggle">{{ form.email }} Send reminders to {{ user.email }}</label>
+{% if preview %}<p class="notice">Local preview mode saves emails to the development outbox. They won’t reach your inbox.</p>{% endif %}
+{% else %}<p>Email delivery is unavailable for this account.</p>{% endif %}
+{{ form.errors }}
+<hr>
+<h2>Schedule for email and push</h2>
+<p>One summary per day at most. Overdue alerts start the day after the deadline and stop when you finish the tasks.</p>
+<div class="choices">
+<label>Upcoming milestones{{ form.lead }}</label>
+<label>Overdue tasks{{ form.overdue }}</label>
+<label>Delivery time (India){{ form.hour }}</label>
+</div>
+<label class="toggle">{{ form.due_today }} Remind me on the due date</label>
+<button>Save preferences</button>
+</form>
+<section class="card">
+<h2>Browser push</h2>
+{% if public_key %}
+<p id="push-status" role="status">Checking browser support…</p>
+<button type="button" class="alt" disabled id="device" data-key="{{ public_key }}" data-worker="{% url 'push_worker' %}" data-url="{% url 'push_device' %}">Enable on this browser</button>
+{% else %}<p>Browser push is unavailable in this environment. In-app reminders are still active.</p>{% endif %}
+<form method="post" action="{% url 'push_device' %}">{% csrf_token %}
+<p>Push changes take effect immediately.</p>
+<button class="alt" name="action" value="clear">Turn off push on all devices</button>
+</form></section></div>
+{% endblock %}

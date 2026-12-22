@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% block title %}Account recovery{% endblock %}{% block content %}
+<section class="intro"><small>Account recovery</small><h1>{{ title }}</h1></section>
+<section class="card stack">
+{% if form %}<form class="stack" method="post">{% csrf_token %}{{ form.as_p }}<button>{% if validlink %}Save password{% else %}Send reset link{% endif %}</button></form>
+{% elif request.resolver_match.url_name == 'password_reset_done' %}<p>If an active account matches that email, check your inbox for a reset link. The link expires in 30 minutes.</p>
+{% elif request.resolver_match.url_name == 'password_reset_confirm' %}<a href="{% url 'password_reset' %}">This link is invalid or expired. Request another →</a>
+{% else %}<p>Your password has been updated.</p>{% endif %}
+<a class="text" href="{% url 'login' %}">Back to sign in →</a></section>{% endblock %}

@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% block title %}Assessment{% endblock %}{% block content %}
+<div class="intro"><a class="text" href="{% url 'centre' %}">← All assessments</a><h1>{{ title }}</h1><p>Save your progress at any point. Submitting a retake replaces this section only.</p></div>
+<form class="card stack quiz" method="post">{% csrf_token %}
+<strong id="count" aria-live="polite"></strong><progress max="{{ questions|length }}" value="1"></progress>
+{% for key,prompt,answers,chosen in questions %}<fieldset><legend>{{ prompt }}</legend>
+{% for index,answer in answers %}<label><input type="radio" required name="{{ key }}" value="{{ index }}" {% if chosen == index %}checked{% endif %}>{{ answer }}</label>{% endfor %}</fieldset>{% endfor %}
+<div class="row"><button class="alt" type="button" id="prev">Back</button><button type="button" id="next" hidden>Next →</button><button id="finish">Evaluate section →</button></div>
+<button class="alt" name="later" formnovalidate>Save and resume later</button></form>
+{% endblock %}

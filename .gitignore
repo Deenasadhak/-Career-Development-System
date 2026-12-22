@@ -1,0 +1,17 @@
+.env
+*.sqlite3*
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+media/
+staticfiles/
+*.joblib
+
+local-outbox/
+*.pem
+
+local-state/
+*.sqlite3
+*.log
+

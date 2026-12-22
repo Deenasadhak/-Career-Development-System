@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}After Class 12 · Kerala student guide{% endblock %}
+{% block content %}
+{% if user.is_authenticated %}
+{% include 'portal.html' with page='landing' %}
+{% else %}
+<section class="welcome">
+  <div>
+    <small>Kerala student guide</small>
+    <h1>What comes after <em>Class 12?</em></h1>
+    <p>Start with what you enjoy. Find a course that fits your goals, then compare colleges across Kerala.</p>
+    <div class="actions">
+      <a href="#steps" class="btn">Explore the guide <span>↓</span></a>
+      {% if sections == 8 %}<a class="text" href="{% url 'student_results' %}">My career report →</a>
+      {% else %}<a class="text" href="{% url 'centre' %}">{% if sections %}Resume assessment · {{ sections }}/8{% else %}Take the assessment →{% endif %}</a>{% endif %}
+    </div>
+  </div>
+  {% include 'campus.html' %}
+</section>
+{% endif %}
+<section class="steps" id="steps">
+  <h2>Where would you like to start?</h2>
+  <div class="step-layout">
+    <div class="choices-guide">
+      <a href="#interests">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.8 8.2-2.2 5.4-5.4 2.2 2.2-5.4z"/></svg>
+        <span><small>01 · Discover</small>What suits me?</span>
+      </a>
+      <a href="#course">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>
+        <span><small>02 · Courses</small>Which course should I take?</span>
+      </a>
+      <a href="#college">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 8 10-5 10 5H2zm3 3v7m5-7v7m4-7v7m5-7v7M2 21h20"/></svg>
+        <span><small>03 · Colleges</small>How do I choose a college?</span>
+      </a>
+      <a href="#apply">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v4H9zm0 11 2 2 4-5"/></svg>
+        <span><small>04 · Admissions</small>How do I apply?</span>
+      </a>
+    </div>
+    <div class="answers">
+      <article id="interests">
+        <small>Step 1 of 4</small><h3>Start with your interests</h3>
+        <p>Think of a school project you enjoyed. Was it solving a problem, creating something or helping someone?</p>
+        <ul><li>List two activities you would happily do each week.</li><li>Use the assessment to see which careers fit those interests.</li><li>Pick two roles and compare what a typical workday involves.</li></ul>
+        <div class="actions"><a class="btn" href="{% if sections == 8 %}{% url 'student_results' %}{% else %}{% url 'centre' %}{% endif %}">{% if sections == 8 %}View my career report{% elif sections %}Resume assessment{% else %}Start assessment{% endif %} →</a><a class="text" href="{% url 'careers' %}">Explore {{ careers }} career paths</a></div>
+      </article>
+      <article id="course">
+        <small>Step 2 of 4</small><h3>Work backwards from a career</h3>
+        <p>If you enjoy building apps, for example, compare BCA and BSc Computer Science by looking at the projects you’ll actually do.</p>
+        <ul><li>Enter your stream, marks and interests in Course Finder.</li><li>Check required subjects and entrance tests on each college’s site.</li><li>Compare the syllabus, practical work and routes to further study.</li></ul>
+        <div class="actions"><a class="btn" href="{% url 'recommend' %}">Find a course →</a><a class="text" href="{% url 'assistant' %}">Ask the AI guide</a></div>
+      </article>
+      <article id="college">
+        <small>Step 3 of 4</small><h3>Compare your shortlist</h3>
+        <p>Start with the course you want. A college that looks ideal on paper may be too far away or cost more than your budget.</p>
+        <ul><li>Filter {{ colleges }} colleges by course and district.</li><li>Choose up to three to compare. Add travel, accommodation and equipment to your budget.</li><li>Verify current fees, affiliation and facilities with the college.</li></ul>
+        <div class="actions"><a class="btn" href="{% url 'explore' %}">Compare colleges →</a></div>
+      </article>
+      <article id="apply">
+        <small>Step 4 of 4</small><h3>Prepare your applications</h3>
+        <p>Keep a separate checklist for each course. Application routes and closing dates can differ between universities.</p>
+        <ul><li>Find the official admissions notice for your year and course.</li><li>Gather the documents listed there and check your name and marks.</li><li>Set reminders for applications and allotments. Save each receipt.</li></ul>
+        <div class="actions"><a class="btn" href="{% url 'course_guidance' %}">Admission guide →</a><a class="text" href="{% url 'reminders' %}">Set a reminder</a></div>
+      </article>
+    </div>
+  </div>
+</section>
+<div class="guide-help"><div><h3>Still deciding?</h3><p>Ask about a subject, compare two degrees or explore a career.</p></div><a class="alt" href="{% url 'assistant' %}">Ask the AI guide →</a></div>
+{% endblock %}

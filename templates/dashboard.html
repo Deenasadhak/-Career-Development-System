@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% block title %}Dashboard{% endblock %}{% block content %}
+{% include 'portal.html' with page='dashboard' %}
+<div class="grid">
+<a class="card" href="{% url 'edit_profile' %}"><small>Profile · {{ completion }}%</small><h3>Update my details →</h3><progress max="100" value="{{ completion }}" aria-label="Profile completion"></progress></a>
+<a class="card" href="{% url 'reminders' %}"><small>Applications</small><h3>{% if deadline %}{{ deadline.title }} · {{ deadline.due }}{% else %}Add a deadline →{% endif %}</h3></a>
+<a class="card" href="{% url 'course_guidance' %}"><small>Kerala admissions</small><h3>Application checklist →</h3></a>
+</div>
+{% include 'plan_status.html' %}
+<div class="actions coachlinks"><a class="text" href="{% url 'centre' %}">Assessment centre</a><a class="text" href="{% url 'student_results' %}">Career report</a><a class="text" href="{% url 'forum' %}">Student forum</a></div>
+<h2>Courses for your stream</h2><section class="card stack">{% for course in top_recommendations %}<div class="row"><a class="text" href="{% url 'explore' %}?course={{ course.course_id|urlencode }}">{{ course.name }} →</a><span>{{ course.discipline }}</span></div>{% empty %}<p>{% if student.stream_12th %}No current listings fit these details. Try Course finder without marks.{% else %}<a class="text" href="{% url 'edit_profile' %}">Add your Class 12 stream</a> for suggestions, or try Course finder now.{% endif %}</p>{% endfor %}<div class="actions"><a class="btn" href="{% url 'recommend' %}">Find courses →</a>{% if assessment_taken %}<button class="alt" data-match>Show assessment suggestion</button>{% endif %}</div><div id="match" aria-live="polite"></div></section>{% endblock %}

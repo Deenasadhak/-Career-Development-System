@@ -1,0 +1,21 @@
+<section class="portal">
+<div class="portal-title">
+<small>Student portal · Kerala</small>
+<h1>{% if page == 'landing' %}What comes after <em>Class 12?</em>{% else %}My dashboard{% endif %}</h1>
+<p>{% if page == 'landing' %}Choose a starting point below or jump straight to a tool.{% else %}Keep track of your courses, applications and career plans.{% endif %}</p>
+</div>
+<div class="portal-student">
+<small>Welcome, {{ user.first_name|default:user.username }}</small>
+<div class="row"><strong>Assessment</strong><span>{{ sections }}/8 sections</span></div>
+<progress value="{{ sections }}" max="8" aria-label="Assessment progress"></progress>
+{% if sections == 8 %}<a href="{% url 'student_results' %}">View my career report →</a>{% else %}<a href="{% url 'centre' %}">{% if sections %}Continue{% else %}Start{% endif %} assessment →</a>{% endif %}
+</div>
+</section>
+<div class="shortcuts" aria-label="Student shortcuts">
+<a href="{% url 'assistant' %}"><svg viewBox="0 0 24 24"><path d="M3 4h18v13H9l-6 4zM7 9h10M7 13h6"/></svg>AI guide</a>
+<a href="{% url 'careers' %}"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M8 7V3h8v4M2 12q10 5 20 0M12 12v4"/></svg>Careers</a>
+<a href="{% url 'shortlist' %}"><svg viewBox="0 0 24 24"><path d="M5 3h14v18l-7-5-7 5z"/></svg>Saved paths</a>
+<a href="{% url 'roadmaps' %}"><svg viewBox="0 0 24 24"><path d="m2 5 7-3 6 3 7-3v17l-7 3-6-3-7 3zm7-3v17m6 3V5"/></svg>Roadmaps</a>
+<a href="{% url 'reminders' %}"><svg viewBox="0 0 24 24"><path d="M4 17q2-3 2-8a6 6 0 0 1 12 0q0 5 2 8zm6 3q2 3 4 0"/></svg>Reminders</a>
+<a href="{% url 'edit_profile' %}"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></svg>Profile</a>
+</div>

@@ -1,0 +1,27 @@
+<div class="tracker" data-tracker="{{ track.path_id }}">
+<div class="track-head">
+<div class="row"><strong>{{ track.count }} of 8 tasks</strong><b>{{ track.percent }}%</b></div>
+<progress aria-label="Tasks complete" value="{{ track.count }}" max="8"></progress>
+{% if track.started %}
+{% if track.next_step %}<p>Next · {{ track.next_step.title }} · {{ track.next_step.due|date:"j M Y" }}</p>{% else %}<strong>All four milestones completed ✓</strong>{% endif %}
+{% if track.next_step %}<a class="text" href="{% url 'roadmap_calendar' track.path_id %}">Download calendar (.ics) ↓</a>{% endif %}
+{% else %}
+<form class="start-plan" action="{% url 'roadmap_update' track.path_id %}" method="post">{% csrf_token %}
+<label>Start date<input type="date" name="start" required value="{{ track.today|date:'Y-m-d' }}"></label><button>Start roadmap</button></form>
+<p>Starting sets milestone dates and turns on in-app reminders seven days before each deadline.</p>
+{% endif %}
+</div>
+<ol class="timeline">{% for stage in track.rows %}
+<li {% if stage.done %}class="stage-done"{% endif %}>
+<small>{{ stage.days }}{% if stage.due %} · {{ stage.due|date:'j M Y' }}{% endif %}</small>
+<h3>{{ stage.title }}</h3>
+{% if stage.status %}<span class="due-label">{{ stage.status }}</span>{% endif %}
+{% for task,text,checked in stage.tasks %}
+{% if track.started %}
+<form method="post" action="{% url 'roadmap_update' track.path_id %}">{% csrf_token %}
+<input type="hidden" name="task" value="{{ task }}"><input type="hidden" name="done" value="{% if checked %}0{% else %}1{% endif %}">
+<button type="submit" class="task-toggle" data-step="{{ task }}" aria-pressed="{{ checked|yesno:'true,false' }}"><span aria-hidden="true">{% if checked %}✓{% endif %}</span>{{ text }}</button>
+</form>
+{% else %}<p class="preview-task">{{ text }}</p>{% endif %}
+{% endfor %}</li>{% endfor %}</ol>
+</div>
