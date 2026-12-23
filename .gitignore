@@ -15,3 +15,6 @@ local-state/
 *.sqlite3
 *.log
 
+
+/bootstrap_neon.zip
+/neon_runtime.zip

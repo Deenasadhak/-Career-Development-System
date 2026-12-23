@@ -2,7 +2,7 @@
 
 A Kerala student guide for choosing a course and college after Class 12.
 
-[CI checks](https://github.com/Deenasadhak/-Career-Development-System/actions/workflows/django.yml)
+[**Open Future Pathways →**](https://br-weathered-hill-bikvdr5h-futurepathways.compute.c-5.ap-southeast-1.aws.neon.tech/) · [Course finder](https://br-weathered-hill-bikvdr5h-futurepathways.compute.c-5.ap-southeast-1.aws.neon.tech/recommend/) · [Colleges](https://br-weathered-hill-bikvdr5h-futurepathways.compute.c-5.ap-southeast-1.aws.neon.tech/explore/) · [CI checks](https://github.com/Deenasadhak/-Career-Development-System/actions/workflows/django.yml)
 
 **Demo use only.** Use fictional details and a unique test password. Do not enter personal records. The free service sleeps after inactivity, so the first visit may take a minute. Email delivery, password recovery by email, browser push and generative AI are unavailable in the demo. Assessment scoring, interactive roadmaps, in-app reminders and the catalogue guide work without them.
 
@@ -18,11 +18,16 @@ The application uses Django, WhiteNoise, Waitress and either SQLite or PostgreSQ
 
 ## Hosted preview configuration
 
-Use a Render **Free** Docker web service and a dedicated Neon **Free** PostgreSQL project. Their recurring quotas and inactivity limits apply. See [Render Free](https://render.com/docs/free) and [Neon plans](https://neon.com/pricing). Stay within the free allowances and avoid paid add-ons.
+The [live demo](https://br-weathered-hill-bikvdr5h-futurepathways.compute.c-5.ap-southeast-1.aws.neon.tech/) runs on **Neon Free** in Singapore. [Neon Functions](https://neon.com/docs/compute/functions/python) serves Django via ASGI, and PostgreSQL stores accounts, assessments, roadmaps and shortlists across restarts. [Free plan quotas](https://neon.com/pricing) apply to compute, storage, traffic and requests. The service may pause when limits are reached. The first request after inactivity also loads verified Python packages.
 
-Set SECRET_KEY to a persistent random secret of at least 50 characters and PATHWAYS_DATABASE_URL to the private PostgreSQL connection string in Render's environment settings. Never commit either value. Render supplies RENDER_EXTERNAL_HOSTNAME and PORT. Use /live/ for lightweight platform probes and /health/ for an on-demand database check.
+### Reproduce the demo
 
-Startup runs migrations, seeds an empty database, imports reviewed listings and collects static assets. Accounts, saved paths and assessments use PostgreSQL across restarts. The local launcher continues to use SQLite. No demo credentials or local database are distributed.
+1. Use a dedicated Neon Free project with a database and Python Functions support. Create a Python 3.14 function and obtain its HTTPS origin. Set PATHWAYS_ORIGIN to that origin and PATHWAYS_SECRET to a private random value of at least 50 characters. Neon supplies DATABASE_URL and DATABASE_URL_UNPOOLED. Never put secrets in the repository.
+2. Run `python build_neon.py`. This produces two deployment ZIPs. Both use the platform's libpq and load pure Python wheels from PyPI on cold starts, verifying their digests against `neon-wheels.json`. Keep the manifest in sync with runtime dependencies.
+3. For initial setup or a schema update, back up any existing database and deploy `bootstrap_neon.zip` through the Neon Functions deployment API. Visit /health/ and check migrations and programme import in logs. Initialization uses an advisory lock and seeds only an empty installation.
+4. Deploy `neon_runtime.zip` to the same function with the same secrets. Check /live/ for the app, /health/ for database connectivity, and test the student journey. GitHub pushes do not redeploy this function automatically.
+
+The Docker entry point is an alternative for a Render-compatible HTTPS proxy. The live demo uses Neon directly.
 
 See [release checks](READINESS.md) for production prerequisites. Configure and test model capacity, email, push, supervised reminders, backup restoration and privacy procedures before accepting real student data.
 
