@@ -111,3 +111,33 @@ main:has(.portal){padding-top:24px}
  .bar:has(.entry) .brand svg{width:23px}
 }
 @media(max-width:370px){.bar:has(.entry) .brand svg{display:none}}
+
+.guide-strip{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.guide-strip>span{font-size:14px;color:#44635d}
+body[data-demo] .guide-strip{padding:10px 15px;border-radius:12px;background:#e5f2e9;margin-bottom:18px}
+footer p{margin-bottom:10px}
+@media(max-width:760px){
+ body main.wrap{padding-top:14px}
+ .bar .entry a,.bar .brand,.primary a{display:flex;align-items:center;min-height:44px}
+ .primary a{justify-content:center}
+ .bar .primary:has(a:nth-child(5)){font-size:clamp(12px,3.42vw,15px)}
+ .guide-strip:not(:empty){margin-bottom:14px}
+ body[data-demo] .guide-strip{padding:5px 6px 5px 12px;gap:6px;margin-bottom:14px}
+ .guide-strip>span{line-height:1.35;font-size:13px}
+ .guide-strip .ask-guide{position:static;margin-left:auto;flex:none;box-shadow:none;min-height:44px;border:0;padding:8px 12px;gap:6px;font-size:14px;border-radius:10px}
+ .guide-strip .ask-guide svg{width:18px}
+ .school summary,.report summary,.school .row,.tool-list a{min-height:44px;padding-block:10px}
+ .school .row{justify-content:flex-start;gap:10px}
+ .quiz label{min-height:46px}
+ main input:not([type=checkbox]):not([type=radio]),main select,main textarea,#guide-chat textarea{font-size:16px}
+ body:has(#guide-chat) footer{padding-bottom:28px}
+}
+@media(max-width:355px){
+ .bar .primary:has(a:nth-child(5)){margin-inline:-5px;width:calc(100% + 10px);letter-spacing:-.25px}
+ .bar:has(.tools) .brand{font-size:18px;gap:6px}
+ .bar:has(.tools) .brand svg{width:27px}
+}
+@media(max-width:760px){
+ .bar .primary a{display:block;line-height:20px}
+ .bar .primary a span.finder-long{white-space:pre}
+}

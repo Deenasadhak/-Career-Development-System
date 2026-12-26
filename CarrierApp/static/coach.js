@@ -8,8 +8,19 @@ const quickAnswers = new Map([
 const panel = document.querySelector('#guide-chat');
 if (panel) {
   const openChat = document.querySelector('.ask-guide');
+  const strip = document.querySelector('.guide-strip');
+  if (strip) strip.append(openChat);
   openChat.hidden = false;
-  openChat.onclick = () => panel.showModal();
+  const resizeChat = () => {
+    if (!panel.open || !window.visualViewport) return;
+    const viewport = window.visualViewport;
+    if (viewport.scale !== 1) return;
+    panel.style.setProperty('--chat-height', viewport.height + 'px');
+    panel.style.setProperty('--chat-top', viewport.offsetTop + 'px');
+  };
+  window.visualViewport?.addEventListener('resize', resizeChat);
+  window.visualViewport?.addEventListener('scroll', resizeChat);
+  openChat.onclick = () => { panel.showModal(); resizeChat(); };
   panel.querySelector('[data-dismiss]').onclick = () => panel.close();
 }
 for (const coach of document.querySelectorAll('[data-coach]')) {

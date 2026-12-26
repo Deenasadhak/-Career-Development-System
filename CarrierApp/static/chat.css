@@ -29,3 +29,16 @@ body:has(#guide-chat[open]){overflow:hidden}
 }
 @media(max-height:520px){.chat-write p,.chat-links,.chat-head small{display:none}.chat-write textarea{min-height:38px;height:40px}}
 
+
+@media(max-width:760px),(max-height:530px){
+ #guide-chat{inset:var(--chat-top,0px) 0 auto;width:100%;height:var(--chat-height,100dvh);border:0;border-radius:0;container-type:size}
+ .chat-head{padding:max(8px,env(safe-area-inset-top)) 14px 8px}
+ .chat-head button,.chat-write button{min-height:44px;min-width:44px}
+ .chat-links a{display:flex;align-items:center;min-height:32px}
+ .chat-write{padding:8px 12px max(8px,env(safe-area-inset-bottom))}
+}
+@container (max-height:520px){
+ .chat-head small,.chat-write p,.chat-links{display:none}
+ .chat-write textarea{height:42px;min-height:42px}
+ .chat-head h2{font-size:21px}
+}
