@@ -14,6 +14,31 @@ class GuidanceTests(TestCase):
         self.student = Student.objects.create(user=self.user, full_name='Reader')
         self.client.force_login(self.user)
 
+
+    @patch.dict("os.environ", PATHWAYS_AI_TOKEN="unit-test")
+    @patch("CarrierApp.cloud.requests.post")
+    def test_cloud_ai(self, post):
+        from django.core.cache import cache
+        cache.clear()
+        with self.settings(HOSTED_DEMO=True):
+            url = "/student/assistant/ask/"
+            self.client.post('/student/assessments/interest/', {f'q{i}': 3 for i in range(15)}, secure=True)
+            post.return_value.status_code = 200
+            post.return_value.json.return_value = {"text": "Compare these roles."}
+            response = self.client.post(url, {"report": "yes"}, secure=True)
+            self.assertContains(response, "AI guide")
+            self.assertNotIn("reader@example.org", str(post.call_args))
+            self.assertIn("%", str(post.call_args))
+            self.client.post(url, {"report": "yes"}, secure=True)
+            self.assertEqual(post.call_count, 1)
+            post.return_value.status_code = 503
+            question = {"question": "How to practise? reader@example.org", "detail": "yes"}
+            self.assertContains(self.client.post(url, question, secure=True), "AI unavailable")
+            self.assertNotIn("reader@example.org", str(post.call_args))
+            self.client.logout()
+            self.assertEqual(self.client.post(url, {"report":"yes"}, secure=True).status_code, 403)
+        cache.clear()
+
     def test_sections(self):
         self.assertEqual(sum(map(len, BANK.values())), 120)
         for slug, rows in BANK.items():

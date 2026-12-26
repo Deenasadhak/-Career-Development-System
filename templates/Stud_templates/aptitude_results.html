@@ -26,9 +26,9 @@
 <p>We add 5 points for a matching profile keyword and 2 for a compatible stream. Marks below the listed minimum subtract 3 points. Scores are capped at 0–100 and rounded. A partial match may change as you complete sections. We show options without stream or marks warnings first. These weights are exploratory and have not been professionally validated.</p></details>
 <div class="analysis-grid">
 <section class="card interpretation">
-<small>{% if hosted_demo %}Assessment summary{% else %}AI evaluation · Gemma 4{% endif %}</small><h2>How your options differ</h2>
-<form class="stack" data-coach method="post" action="{% url 'ask' %}">{% csrf_token %}<input type="hidden" name="report" value="yes" data-complete="{{ plan.sections|length }}"><div class="conversation" role="status"></div>
-<div class="actions"><a class="btn" href="{% url 'assistant' %}">Ask a follow-up →</a><button class="alt">{% if hosted_demo %}Summarize scores{% else %}Generate AI explanation{% endif %}</button></div></form>
+<small>{% if hosted_demo %}AI career report{% else %}AI evaluation · Gemma 4{% endif %}</small><h2>How your options differ</h2>
+{% if hosted_demo %}<p>Generate sends your stream, career matches and score highlights to OpenAI via Netlify. Check the advice before deciding.</p>{% endif %}<form class="stack" data-coach method="post" action="{% url 'ask' %}">{% csrf_token %}<input type="hidden" name="report" value="yes" data-complete="{% if not hosted_demo %}{{ plan.sections|length }}{% endif %}"><div class="conversation" role="status"></div>
+<div class="actions"><a class="btn" href="{% url 'assistant' %}">Ask a follow-up →</a><button class="alt">Generate AI explanation</button></div></form>
 </section>
 <aside class="card"><small>Decision guide</small><h2>What to try first</h2><h3>{{ matches.0.role }}</h3><p>{{ matches.0.project }}</p><p>Afterwards, note what held your attention, what felt difficult and whether you would choose to do it again.</p><a class="text" href="#plans">Compare the 90-day plans ↓</a></aside>
 </div>

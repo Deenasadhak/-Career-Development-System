@@ -4,7 +4,7 @@ A Kerala student guide for choosing a course and college after Class 12.
 
 [**Open Future Pathways →**](https://future-pathways-kerala.netlify.app/) · [Course finder](https://future-pathways-kerala.netlify.app/recommend/) · [Colleges](https://future-pathways-kerala.netlify.app/explore/) · [CI checks](https://github.com/Deenasadhak/-Career-Development-System/actions/workflows/django.yml)
 
-**Demo use only.** Use fictional details and a unique test password. Do not enter personal records. The free service sleeps after inactivity, so the first visit may take a minute. Email delivery, password recovery by email, browser push and generative AI are unavailable in the demo. Assessment scoring, interactive roadmaps, in-app reminders and the catalogue guide work without them.
+**Demo use only.** Use fictional details and a unique test password. Do not enter personal records. The free service sleeps after inactivity, so the first visit may take a minute. Email delivery, password recovery by email, and browser push are unavailable in the demo. Assessment scoring, interactive roadmaps, in-app reminders and the catalogue guide work without them.
 
 ## Try the student journey
 
@@ -14,7 +14,9 @@ A Kerala student guide for choosing a course and college after Class 12.
 4. Review your career matches, compare study routes and check programme sources. Percentages describe alignment with your answers and do not predict admission.
 5. Compare up to three colleges, save individual programmes, and track roadmap tasks and application deadlines.
 
-The application uses Django, WhiteNoise, Waitress and either SQLite or PostgreSQL. The local edition supports Qwen and Gemma via Ollama. The hosted demo uses catalogue search and rule-based assessment summaries without sending questions to a third-party AI provider.
+The application uses Django, WhiteNoise, Waitress and either SQLite or PostgreSQL. The local edition supports Qwen and Gemma via Ollama. The hosted demo calculates scores in Django. Open chat questions, Explain with AI and Generate AI explanation use GPT-5.4 nano via Netlify AI Gateway. Up to two recent exchanges and relevant career signals may be sent to OpenAI. Avoid private data. AI interprets the rankings and does not determine scores.
+
+Netlify Free has a hard monthly credit limit shared by inference and hosting. No separate API subscription is needed. The app uses daily cache counters for 20 chat calls and 10 reports across the site. Concurrent requests and cache eviction can affect counters. Answers are cached per user for 10 minutes and reports for 24 hours. On failure, the portal still offers catalogue guidance and score summaries while hosting remains available.
 
 ## Hosted preview configuration
 
@@ -30,6 +32,8 @@ The [live demo](https://future-pathways-kerala.netlify.app/) runs on **Neon Free
 4. Deploy `neon_runtime.zip` to the same function with the same secrets. Check /live/ for the app, /health/ for database connectivity, and test the student journey. GitHub pushes do not redeploy this function automatically.
 
 5. To use a Netlify address, set `PATHWAYS_PROXY_ORIGIN` on Neon to the exact HTTPS origin without a trailing slash. Update the upstream URL in `netlify/netlify.toml` to your Neon function and deploy from the `netlify/` directory with public production access. Check login and form submission through both addresses. Update the test URLs in `.github/workflows/mobile.yml` for your deployment.
+
+6. For hosted AI, generate a random 32-byte token encoded as hex and set PATHWAYS_AI_TOKEN as a write-only Neon function secret. Set the fingerprint comparison in netlify/functions/guide.mjs to the SHA-256 hex digest of that token text. Never commit the token. Update the fixed relay URL in CarrierApp/cloud.py for your site. Run npm ci in netlify/ before deploying. Use only the gateway credentials injected by Netlify Free. Test a question and a signed-in report after deployment.
 
 The Docker entry point is an alternative for a Render-compatible HTTPS proxy. The live demo uses Netlify as a reverse proxy to Neon.
 
@@ -51,7 +55,7 @@ Open http://127.0.0.1:8981/ and register a student. In another terminal run `.\r
 ## Release checklist
 
 - Rotate any exposed credentials from the original repository. Audit the original SQLite file and history for personal information before sharing further. No previous accounts are imported.
-- This is a clean application snapshot. It excludes legacy management scripts, virtual environments, unused static bundles and the synthetic classifier. Missing legacy guidance pages now redirect to the active profile, recommendations, college search and career pages. The career guide uses a local Ollama server. General course search and career matches work offline.
+- This is a clean application snapshot. It excludes legacy management scripts, virtual environments, unused static bundles and the synthetic classifier. Missing legacy guidance pages now redirect to the active profile, recommendations, college search and career pages. The local career guide uses Ollama. General course search and career matches work offline.
 - Starter data comes from Dataset/Kerala_College_Dataset.xlsx and seed_new_questions.py. Verify fees, cutoffs, salaries and course availability against current institutional sources. The quick profile counts preferences across four themes. It is not a validated aptitude or admission test.
 - Set DEBUG=false, a persistent random SECRET_KEY, ALLOWED_HOSTS with comma-separated hostnames and DATABASE_PATH on protected persistent storage. The default SQLite deployment is for low traffic. Validate backups and restore before launch.
 - Run migrations, collectstatic --noinput and check --deploy. Run waitress-serve --listen=127.0.0.1:8000 Carrier_Counsil.wsgi:application behind a TLS proxy. Set TRUST_PROXY=true only if that proxy strips incoming X-Forwarded-Proto and sets its own value. Block direct public access to the app port.

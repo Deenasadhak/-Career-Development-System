@@ -122,7 +122,7 @@ for (const coach of document.querySelectorAll('[data-coach]')) {
     }
   }
   function offerDetail(body, question) {
-    if (document.body.dataset.demo) return;
+
     log.querySelector('[data-deeper]')?.remove();
     const button = document.createElement('button');
     button.type = 'button';
@@ -164,7 +164,7 @@ for (const coach of document.querySelectorAll('[data-coach]')) {
     }
     if (log.lastElementChild?.textContent.startsWith('Quick guide ·')) offerDetail(body, question);
   };
-  if (report?.dataset.complete === '8') coach.requestSubmit();
+  if (!document.body.dataset.demo && report?.dataset.complete === '8') coach.requestSubmit();
 }
 
 

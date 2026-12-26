@@ -265,14 +265,6 @@ def ask(request):
     from .inference import generate
     quick = suggestions if report else answer(question, student, matches, request.POST.get('previous', ''))
     from django.conf import settings
-    if settings.HOSTED_DEMO:
-        if report:
-            text = 'Assessment summary · ' + suggestions
-        else:
-            text = 'Quick guide · ' + quick if quick else (
-                'Try a specific course and district, such as BCA in Ernakulam, or ask how to compare courses. '
-                'Open-ended AI answers are disabled in this demo.')
-        return HttpResponse(text, content_type='text/plain; charset=utf-8')
     if not report and quick and request.POST.get('detail') != 'yes':
         return HttpResponse('Quick guide · ' + quick, content_type='text/plain; charset=utf-8')
     if report:
@@ -294,6 +286,23 @@ def ask(request):
     if not request.user.is_authenticated and not request.session.session_key:
         request.session.create()
     owner = request.user.pk if request.user.is_authenticated else request.session.session_key
+    if settings.HOSTED_DEMO:
+        from .cloud import explain
+        if report:
+            scores = ', '.join(f"{m['role']} {round(m['score'])}%" for m in matches)
+            payload['messages'][0]['content'] += (
+                ' Match percentages are exploratory, not probabilities. Keep scores unchanged. ' + scores)
+            payload['messages'][-1]['content'] = (
+                'Compare each listed profession using its exact percentage and evidence. '
+                'Suggest a different small practical experiment for each. Use plain text.')
+        generated = explain(payload['messages'], owner, report)
+        if generated:
+            text = 'AI guide · ' + generated
+        else:
+            fallback = ('Assessment summary · ' + suggestions if report else quick or
+                        'Use Course finder to select your stream, then compare options in Colleges.')
+            text = 'AI unavailable right now. ' + fallback
+        return HttpResponse(text, content_type='text/plain; charset=utf-8')
     state, text = generate(payload, owner, report, request.POST.get('refresh') == 'yes', poll)
     if state in ('ready', 'cached'):
         return HttpResponse(text, content_type='text/plain; charset=utf-8')
