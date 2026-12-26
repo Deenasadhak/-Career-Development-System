@@ -27,7 +27,7 @@ with sync_playwright() as pw:
         check_layout(page, "/recommend/")
         page.select_option("select[name=stream]", "Commerce")
         page.select_option("select[name=district]", "Ernakulam")
-        page.locator("main button").first.tap()
+        page.locator("main form button").first.tap()
         page.locator("#matches article").filter(has_text="BCA").first.locator("a.btn").tap()
         page.locator(".compare-school").nth(1).wait_for()
         for i in range(2):
