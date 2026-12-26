@@ -18,3 +18,4 @@ local-state/
 
 /bootstrap_neon.zip
 /neon_runtime.zip
+.netlify/

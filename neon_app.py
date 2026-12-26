@@ -19,6 +19,14 @@ os.environ.update(
 from django.core.asgi import get_asgi_application
 from django.conf import settings
 
+# Trust only the single, operator-configured proxy hostname, never a wildcard.
+proxy = os.getenv('PATHWAYS_PROXY_ORIGIN', '').rstrip('/')
+if proxy:
+    proxy_host = urlsplit(proxy).hostname
+    if not proxy_host or not proxy_host.endswith('.netlify.app') or proxy != 'https://' + proxy_host:
+        raise RuntimeError('Expected the exact HTTPS Netlify site origin.')
+    settings.ALLOWED_HOSTS = [host, proxy_host]
+    settings.CSRF_TRUSTED_ORIGINS = [proxy, origin]
 settings.WHITENOISE_USE_FINDERS = True
 settings.DATABASES['default']['CONN_MAX_AGE'] = 0
 

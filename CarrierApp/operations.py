@@ -1,6 +1,7 @@
 """Local deployment checks and student account controls."""
 import logging
 
+from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.core.cache import cache
 from django.db import DatabaseError, connection
@@ -23,7 +24,7 @@ class RequestPolicy:
 
     def __call__(self, request):
         response = self.get_response(request)
-        if (getattr(request, 'user', None) and request.user.is_authenticated) or request.method == 'POST':
+        if settings.HOSTED_DEMO or request.user.is_authenticated or request.method == 'POST':
             add_never_cache_headers(response)
         response['Permissions-Policy'] = 'camera=(), microphone=(), geolocation=()'
         return response

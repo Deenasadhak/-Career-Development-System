@@ -2,7 +2,7 @@
 
 A Kerala student guide for choosing a course and college after Class 12.
 
-[**Open Future Pathways →**](https://br-weathered-hill-bikvdr5h-futurepathways.compute.c-5.ap-southeast-1.aws.neon.tech/) · [Course finder](https://br-weathered-hill-bikvdr5h-futurepathways.compute.c-5.ap-southeast-1.aws.neon.tech/recommend/) · [Colleges](https://br-weathered-hill-bikvdr5h-futurepathways.compute.c-5.ap-southeast-1.aws.neon.tech/explore/) · [CI checks](https://github.com/Deenasadhak/-Career-Development-System/actions/workflows/django.yml)
+[**Open Future Pathways →**](https://future-pathways-kerala.netlify.app/) · [Course finder](https://future-pathways-kerala.netlify.app/recommend/) · [Colleges](https://future-pathways-kerala.netlify.app/explore/) · [CI checks](https://github.com/Deenasadhak/-Career-Development-System/actions/workflows/django.yml)
 
 **Demo use only.** Use fictional details and a unique test password. Do not enter personal records. The free service sleeps after inactivity, so the first visit may take a minute. Email delivery, password recovery by email, browser push and generative AI are unavailable in the demo. Assessment scoring, interactive roadmaps, in-app reminders and the catalogue guide work without them.
 
@@ -18,7 +18,9 @@ The application uses Django, WhiteNoise, Waitress and either SQLite or PostgreSQ
 
 ## Hosted preview configuration
 
-The [live demo](https://br-weathered-hill-bikvdr5h-futurepathways.compute.c-5.ap-southeast-1.aws.neon.tech/) runs on **Neon Free** in Singapore. [Neon Functions](https://neon.com/docs/compute/functions/python) serves Django via ASGI, and PostgreSQL stores accounts, assessments, roadmaps and shortlists across restarts. [Free plan quotas](https://neon.com/pricing) apply to compute, storage, traffic and requests. The service may pause when limits are reached. The first request after inactivity also loads verified Python packages.
+Use the [public Netlify address](https://future-pathways-kerala.netlify.app/) on phones and laptops. If your network cannot resolve it, try the [direct Neon address](https://br-weathered-hill-bikvdr5h-futurepathways.compute.c-5.ap-southeast-1.aws.neon.tech/). Both use the same application and database. Sign in again when switching addresses because cookies are scoped to each host. Neither address requires a local server.
+
+The [live demo](https://future-pathways-kerala.netlify.app/) runs on **Neon Free** in Singapore. [Neon Functions](https://neon.com/docs/compute/functions/python) serves Django via ASGI, and PostgreSQL stores accounts, assessments, roadmaps and shortlists across restarts. [Free plan quotas](https://neon.com/pricing) apply to compute, storage, traffic and requests. The service may pause when limits are reached. The first request after inactivity also loads verified Python packages.
 
 ### Reproduce the demo
 
@@ -27,7 +29,9 @@ The [live demo](https://br-weathered-hill-bikvdr5h-futurepathways.compute.c-5.ap
 3. For initial setup or a schema update, back up any existing database and deploy `bootstrap_neon.zip` through the Neon Functions deployment API. Visit /health/ and check migrations and programme import in logs. Initialization uses an advisory lock and seeds only an empty installation.
 4. Deploy `neon_runtime.zip` to the same function with the same secrets. Check /live/ for the app, /health/ for database connectivity, and test the student journey. GitHub pushes do not redeploy this function automatically.
 
-The Docker entry point is an alternative for a Render-compatible HTTPS proxy. The live demo uses Neon directly.
+5. To use a Netlify address, set `PATHWAYS_PROXY_ORIGIN` on Neon to the exact HTTPS origin without a trailing slash. Update the upstream URL in `netlify/netlify.toml` to your Neon function and deploy from the `netlify/` directory with public production access. Check login and form submission through both addresses. Update the test URLs in `.github/workflows/mobile.yml` for your deployment.
+
+The Docker entry point is an alternative for a Render-compatible HTTPS proxy. The live demo uses Netlify as a reverse proxy to Neon.
 
 See [release checks](READINESS.md) for production prerequisites. Configure and test model capacity, email, push, supervised reminders, backup restoration and privacy procedures before accepting real student data.
 

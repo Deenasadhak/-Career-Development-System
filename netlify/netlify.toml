@@ -1,0 +1,8 @@
+[build]
+  publish = "public"
+
+[[redirects]]
+  from = "/*"
+  to = "https://br-weathered-hill-bikvdr5h-futurepathways.compute.c-5.ap-southeast-1.aws.neon.tech/:splat"
+  status = 200
+  force = true

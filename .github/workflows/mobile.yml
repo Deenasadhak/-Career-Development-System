@@ -10,6 +10,14 @@ permissions:
 jobs:
   public-mobile:
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        portal:
+          - "https://br-weathered-hill-bikvdr5h-futurepathways.compute.c-5.ap-southeast-1.aws.neon.tech/"
+          - "https://future-pathways-kerala.netlify.app/"
+    env:
+      PORTAL_URL: ${{ matrix.portal }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
