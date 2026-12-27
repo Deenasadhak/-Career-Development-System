@@ -13,7 +13,14 @@ all('[data-road]').forEach(b=>b.onclick=()=>{
  one('dialog').showModal()
  load(b.dataset.road,one('#road'),data=>data.content.replace(/[*#]/g,''))
 })
-one('[data-match]')?.addEventListener('click',()=>load('/student/explore-career-ajax/',one('#match'),d=>d.success?[d.course_name,d.insight,...d.colleges.map(c=>c.name+' · '+c.district)].join('\n'):d.message))
+one('[data-match]')?.addEventListener('click',()=>load('/student/explore-career-ajax/',one('#match'),d=>{
+ if(!d.success) return d.message
+ const lines=[d.course_name+' · '+d.match_percent+'% match',d.insight]
+ if(d.warning) lines.push('Check the course entry requirements against your stream and marks.')
+ if(!d.colleges.length) lines.push('No colleges are currently listed for this course.')
+ for(const c of d.colleges) lines.push([c.name,c.district,c.type].filter(Boolean).join(' · '))
+ return lines.join('\n')
+}))
 const steps=all('fieldset')
 if(steps.length){
  let i=Math.max(0,steps.findIndex(s=>!s.querySelector('input:checked')))

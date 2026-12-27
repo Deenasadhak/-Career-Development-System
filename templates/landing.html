@@ -49,7 +49,7 @@
       <article id="course">
         <small>Step 2 of 4</small><h3>Work backwards from a career</h3>
         <p>If you enjoy building apps, for example, compare BCA and BSc Computer Science by looking at the projects you’ll actually do.</p>
-        <ul><li>Enter your stream, marks and interests in Course Finder.</li><li>Check required subjects and entrance tests on each college’s site.</li><li>Compare the syllabus, practical work and routes to further study.</li></ul>
+        <ul><li>{% if courses %}Explore {{ courses }} listed course{{ courses|pluralize }} in Course finder. Choose your stream and add marks if available.{% else %}Check course listings in Course finder or browse career paths while listings are unavailable.{% endif %}</li><li>Check required subjects and entrance tests on each college’s site.</li><li>Compare the syllabus, practical work and routes to further study.</li></ul>
         <div class="actions"><a class="btn" href="{% url 'recommend' %}">Find a course →</a><a class="text" href="{% url 'assistant' %}">Ask the AI guide</a></div>
       </article>
       <article id="college">

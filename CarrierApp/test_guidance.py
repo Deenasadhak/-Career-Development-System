@@ -39,6 +39,40 @@ class GuidanceTests(TestCase):
             self.assertEqual(self.client.post(url, {"report":"yes"}, secure=True).status_code, 403)
         cache.clear()
 
+    def test_suggestion_matches_report(self):
+        url = '/student/explore-career-ajax/'
+        self.assertIn('Complete an assessment', self.client.get(url, secure=True).json()['message'])
+        self.client.post('/student/assessments/interest/', {f'q{i}': 2 for i in range(15)}, secure=True)
+        top = self.client.get('/student/results/', secure=True).context['matches'][0]
+        result = self.client.get(url, secure=True).json()
+        self.assertEqual(result['match_percent'], top['percent'])
+        self.assertEqual(result['course_name'], top['course'].name)
+        self.assertEqual(result['warning'], top['warning'])
+        self.assertEqual(result['career_path_id'], top['path'].pk)
+        self.assertEqual(result['colleges'], [
+            dict(name=o.college.name, district=o.college.district,
+                 type=o.college.college_type, rank=o.college.nirf_state_rank)
+            for o in top['offers']])
+        with patch('CarrierApp.guidance.rankings', return_value=[]):
+            result = self.client.get(url, secure=True).json()
+            self.assertFalse(result['success'])
+            self.assertIn('Course finder', result['message'])
+
+    def test_guide_counts_only_listed_courses(self):
+        from django.utils import timezone
+        from core.models import College, CollegeCourse, Course
+        course = Course.after_school().first()
+        CollegeCourse.objects.update(is_active=False)
+        for college in College.objects.all()[:2]:
+            CollegeCourse.objects.update_or_create(
+                college=college, course=course,
+                defaults=dict(is_active=True, programme_source='https://example.org/course',
+                              reviewed_on=timezone.localdate()))
+        self.assertEqual(CollegeCourse.listed().count(), 2)
+        self.assertContains(self.client.get('/', secure=True), 'Explore 1 listed course in Course finder')
+        CollegeCourse.objects.update(is_active=False)
+        self.assertContains(self.client.get('/', secure=True), 'while listings are unavailable')
+
     def test_sections(self):
         self.assertEqual(sum(map(len, BANK.values())), 120)
         for slug, rows in BANK.items():

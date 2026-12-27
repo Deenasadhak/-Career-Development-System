@@ -20,7 +20,7 @@ def landing_view(request):
     return render(request, 'landing.html', {
         'sections': sections,
         'colleges': CollegeCourse.listed().order_by().values('college_id').distinct().count(),
-        'courses': Course.objects.count(),
+        'courses': CollegeCourse.listed().order_by().values('course_id').distinct().count(),
         'careers': CareerPath.objects.count(),
     })
 

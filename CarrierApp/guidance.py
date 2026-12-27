@@ -190,13 +190,20 @@ def results(request):
 @login_required
 def suggestion(request):
     data = summary(profile(request))
-    if not data['matches']:
+    if not data['scores']:
         return JsonResponse(dict(success=False, message='Complete an assessment section first.'))
+    if not data['matches']:
+        return JsonResponse(dict(success=False, message=(
+            'No career matches for these results yet. Try another section or browse Course finder.')))
     top = data['matches'][0]
-    return JsonResponse(dict(success=True, course_name=top['course'].name,
-                             insight=top['role'] + ' · ' + ', '.join(top['evidence']),
-                             colleges=[dict(name=o.college.name, district=o.college.district) for o in top['offers']],
-                             career_path_id=top['path'].pk))
+    return JsonResponse(dict(
+        success=True, course_name=top['course'].name, career_path_id=top['path'].pk,
+        match_percent=round(top['score']), warning=top['warning'],
+        insight=' · '.join(filter(None, [top['role'], ', '.join(top['evidence'])])),
+        colleges=[dict(name=o.college.name, district=o.college.district,
+                       type=o.college.college_type, rank=o.college.nirf_state_rank)
+                  for o in top['offers']],
+    ))
 
 
 @login_required

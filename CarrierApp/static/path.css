@@ -9,3 +9,4 @@
 .conversation .mine{background:#123f38;color:white;justify-self:end;max-width:90%}
 @media(min-width:1081px){nav{gap:13px;font-size:14px}}
 @media(min-width:1081px) and (max-width:1190px){.menu{display:inline-flex!important}.bar{flex-wrap:wrap;padding:14px 0}nav{width:100%;display:none}nav.open{display:grid}}
+#match { white-space: pre-line; overflow-wrap: anywhere; }
